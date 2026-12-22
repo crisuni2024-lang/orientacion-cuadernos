@@ -1,0 +1,217 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,url,cite}
+\newcommand{\angs}{\{0^\circ,90^\circ,180^\circ,270^\circ\}}
+\title{Layout-Driven Reading Orientation Recovery for Handwritten STEM Assignments on Squared Notebook Paper}
+\author{\IEEEauthorblockN{Emilio Carmona}
+\IEEEauthorblockA{Universidad Cat\'olica del Norte\\Antofagasta, Chile\\emilio.carmona@alumnos.ucn.cl}
+\and\IEEEauthorblockN{Cristofer Rivera}
+\IEEEauthorblockA{Universidad Cat\'olica del Norte\\Antofagasta, Chile\\cristofer.rivera@alumnos.ucn.cl}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Handwritten engineering assignments can remain sideways or inverted after perspective correction. We evaluate a four-way orientation method for squared notebook paper that combines writing-axis statistics, printed headers and spatial ink density. Separate binary masks preserve page structure and suppress periodic grid lines. We evaluated 24 source photographs at four cardinal rotations, reserving eight pages for testing. On 32 held-out views, the method correctly predicted 30 corrections (93.75\%) compared with 22 when the header cue was removed. A confidence gate accepted 22 decisions, all correct, and referred ten views for review, including both errors. Median processing time across 96 views was 69.54 ms at a maximum side of 1,200 pixels, including page detection and rectification. These results quantify the trade-off between automation and manual review on digitally rotated photographs. Live capture and PDF export require additional time. The scanner can preserve the original orientation for human review when competing scores are close. Code, photographs and results are available at \url{https://github.com/crisuni2024-lang/orientacion-cuadernos}.
+\end{abstract}
+\begin{IEEEkeywords}
+document image analysis, orientation recovery, handwriting, squared paper, perspective rectification, projection profiles
+\end{IEEEkeywords}
+\section{Introduction}
+Handwritten engineering assignments regularly combine algebraic derivations, diagrams, matrices and explanatory text. Digitizing these pages for assessment is an established workflow: Rowtula et al. describe a document-image system for scaling handwritten student assessment \cite{rowtula}. Gradescope demonstrates the relevance of digitized grading at scale, with over ten million pages graded at 200 institutions and reported time savings for instructors \cite{gradescope}. A recent qualitative study of university students also finds that 11 of 15 participants associated the submission process with stress \cite{brink}. These findings establish the educational relevance of reliable submission workflows; they do not establish the frequency or cost of rotated pages at Universidad Cat\'olica del Norte (UCN). No local survey was conducted for this study.
+ 
+Oh et al. surveyed 106 smartphone users and reported that 79.3\% had experienced document-capture orientation errors \cite{oh}. An important failure occurs during overhead capture: rotating a device held parallel to a desk need not change the gravity vector relative to the device, making inertial orientation cues ambiguous. If the resulting image is exported, useful motion information may no longer be available. Manually reorienting pages adds an intervention to the submission workflow and can disrupt batch acquisition. The expected beneficiaries of this work are students submitting handwritten assignments and instructors reading them. Reduced intervention is a hypothesis to be tested, not a demonstrated local effect.
+
+A distinction is essential: geometric alignment corrects skew or perspective, whereas reading orientation determines which page edge is the semantic top. A rectangular sheet can be accurately rectified while still appearing upside down. Prior work distinguishes these problems \cite{kim,souza,le,caprari}. Regular printed grids add a second ambiguity because a grid can remain unchanged after rotation; moreover, fraction bars and circuit wires resemble grid rulings. Text-based approaches often assume sufficient informative text fragments, an assumption that may fail on sparse equation-heavy pages. 
+
+\textit{Research question:} Can structural cues from rectified squared notebook pages distinguish four cardinal orientations and refer ambiguous cases, without OCR or supervised training, at a computational cost compatible with interactive capture?
+
+The gap addressed here is not the absence of document orientation detection in general, but the lack of demonstrated transfer of existing methods to the combination of sparse handwriting, periodic squared rulings, non-textual STEM content and explicit abstention. The scope is single, flat notebook pages written primarily in left-to-right, top-to-bottom reading conventions. General multilingual or unconstrained document orientation is outside the scope.
+
+The contributions of this work are:
+\begin{itemize}
+\item A four-way layout-based orientation model that separates writing-axis and reading-direction cues.
+\item A dual-mask preprocessing strategy to preserve headers and selectively suppress periodic grid lines.
+\item An evaluation of automatic coverage and orientation errors against three baselines and a header ablation.
+\item A camera scanner with single and multipage PDF export and a separate offline evaluation script.
+\end{itemize}
+\section{Related Work}
+\subsection{Capture and geometric correction}
+Oh et al. combine capture-posture detection with motion-based orientation correction \cite{oh}. Their method addresses a failure at capture time, but is not directly transferable to images without inertial history. Kim et al. refine corners and perform ratio-preserving rectification \cite{kim}. Souza et al. also examine automatic perspective and orientation correction \cite{souza}. Accurate geometric alignment is useful for extracting a clean page region; it does not, by itself, identify the reading direction of an inverted page.
+
+\subsection{Reading orientation}
+Projection-based methods detect skew and text-line axes \cite{le}; horizontal projection profiles have also been used for handwritten line segmentation \cite{das}. Reversing a projection profile leaves its variance unchanged, so variance alone cannot resolve a half-turn. Caprari uses character-shape asymmetry for up/down classification \cite{caprari}; this is less directly applicable when text is scarce or consists of mathematical symbols. Iliukhin et al. aggregate predictions from local text fragments using a lightweight learned classifier \cite{iliukhin}. A contemporary alternative, the PaddleOCR document-orientation module, reports high four-class accuracy on its own evaluation dataset \cite{paddle}. These methods provide meaningful alternatives, but their performance on the target notebook domain cannot be inferred from their published benchmarks. Confidence estimation has been studied for joint skew and orientation detection \cite{konya}; the present design adopts an explicit referral option rather than assuming every page can be oriented from available evidence.
+
+\subsection{Binarization and grid suppression}
+Global thresholding \cite{otsu} separates foreground and background efficiently, but uneven illumination can cause poor segmentation. Sauvola's local threshold \cite{sauvola} and local-background estimation \cite{zigzag} address illumination variation. Learned shadow removal \cite{shadow} and camera-captured handwritten enhancement datasets \cite{hccd} provide additional approaches. Comparative surveys \cite{review} and mobile-document experiments \cite{bernardino} show that performance depends on input and metric. Pepper et al. suppress ruling in handwritten laboratory notebooks as part of a table-extraction pipeline \cite{pepper}. However, graphite and gray grid lines can overlap in color, and indiscriminate morphological line removal could erase meaningful circuit wires. Evaluation should therefore measure orientation accuracy after filtering, not simply visual cleanliness.
+\subsection{Comparative analysis}
+Table~\ref{tab:lit} summarizes published results. The numbers use different tasks, datasets and denominators; they are evidence for individual design decisions, not a common leaderboard. Specifically, capture detection is not four-way orientation accuracy, corner overlap is not semantic alignment, and OCR error is not the accuracy of rotation decisions. Section IV compares methods on a common set of notebook images.
+
+\begin{table*}[t]
+\centering\caption{Quantitative evidence from published document-processing systems and its relevance to the proposed domain.}
+\label{tab:lit}
+\footnotesize
+\begin{tabular}{p{0.15\textwidth}p{0.24\textwidth}p{0.25\textwidth}p{0.26\textwidth}}
+\toprule
+Method & Input and task & Reported result & Transfer limitation \\
+\midrule
+Oh et al. \cite{oh} & Mobile capture and inertial sensing; 106 survey respondents, 16 lab participants & 93.44\% capture detection; orientation errors reduced by 92.85\% (gyroscope) and 81.60\% (accelerometer) & Requires measurable device motion; not a pixel-only benchmark. \\
+Kim et al. \cite{kim} & SmartDoc boundary detection and tilted documents & SmartDoc F1 of 0.99 at IoU $\geq0.9$; tilted-set mean IoU 0.9538 & Measures geometric fidelity, not semantic top edge. \\
+Caprari \cite{caprari} & Up/down orientation using Roman text asymmetry & Two-way orientation task & Text morphology may not generalize to diagrams and sparse handwriting. \\
+Iliukhin et al. \cite{iliukhin} & Neural aggregation of local document fragments & Learned page orientation; fragment-based inference & Requires usable text fragments and trained weights; domain transfer is unmeasured here. \\
+PaddleOCR \cite{paddle} & Four-way orientation classifier (vendor benchmark) & 99.06\% top-1 accuracy on 1,000 images; 3.24 ms standard-mode CPU inference & Benchmark input and hardware differ; inference excludes acquisition. \\
+Bernardino et al. \cite{bernardino} & Smartphone images of printed pages; binarization & Sauvola PL score 90.37 (color) and 93.03 (luminance) in reported table & OCR-based measure; not handwriting orientation. \\
+Pepper et al. \cite{pepper} & Laboratory notebook tables; 30 pages, 1,092 cells & Cell error 18.22\% initially, 4.76\% after preprocessing/post-processing, 4.21\% with olmOCR 2 & Combined extraction pipeline, not isolated grid-removal or orientation accuracy. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\section{Methodology}
+\subsection{Changes from the proposal}
+The initial design assumed a tightly cropped photograph and optional perspective correction. The scanner now detects corners automatically and selects the sharpest eligible frame over four seconds to reduce manual cropping and sensitivity to blur. To accommodate imperfectly aligned headers, the implementation relaxes the rectangularity cutoff from 0.85 to 0.80 and expands the outer bands from 20\% to 22\%. It also excludes a narrow border from ink counts to reduce edge artifacts. These adjustments were evaluated together. We did not isolate the effect of each threshold change.
+\subsection{Acquisition and perspective rectification}
+The designed pipeline operates on a tight crop of an approximately planar page. Embedded display orientation, when available, must be applied exactly once. Four ordered corners $p_0,p_1,p_2,p_3$ define a projective mapping $H$ such that
+\begin{equation}
+\lambda [x',y',1]^T=H[x,y,1]^T.
+\end{equation}
+For an unknown physical page aspect ratio, a pragmatic target size is
+\begin{align}
+W'&=\max(\|p_1-p_0\|_2,\|p_2-p_3\|_2),\\
+H'&=\max(\|p_3-p_0\|_2,\|p_2-p_1\|_2).
+\end{align}
+These dimensions approximate apparent edge lengths; they do not guarantee true metric aspect-ratio recovery under arbitrary perspective. If the physical page ratio is known, the target should instead impose that ratio. Bilinear interpolation yields a frontal color crop. The algorithm then estimates reading orientation independently; a 180-degree rotation preserves the geometry of the rectangle. The color crop is retained for export rather than replacing it with a binary image.
+
+\begin{figure}[t]
+\centering
+\setlength{\fboxsep}{5pt}
+\begin{tabular}{c}
+\fbox{\parbox{0.79\columnwidth}{\centering Capture and page selection\\Crop / perspective rectification}}\\[-1pt]
+$\downarrow$\\[-1pt]
+\fbox{\parbox{0.79\columnwidth}{\centering Grayscale analysis copy\\Otsu or Sauvola threshold}}\\[-1pt]
+$\swarrow\hspace{35mm}\searrow$\\
+\begin{tabular}{cc}
+\fbox{\parbox{0.34\columnwidth}{\centering Original mask\\Header cues}}&
+\fbox{\parbox{0.34\columnwidth}{\centering Ink mask\\Grid filtering}}
+\end{tabular}\\
+$\searrow\hspace{35mm}\swarrow$\\
+\fbox{\parbox{0.79\columnwidth}{\centering Score four candidate rotations\\Axis, header and density cues}}\\
+$\downarrow$\\
+\fbox{\parbox{0.79\columnwidth}{\centering Confidence gate\\Accept rotation or flag for review}}\\
+$\downarrow$\\
+\fbox{\parbox{0.79\columnwidth}{\centering Preserve color crop; export ordered PDF}}
+\end{tabular}
+\caption{Orientation and export workflow. The offline evaluation measures page detection through orientation scoring and gating.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Grayscale analysis and selective filtering}
+The analysis copy is scaled to a nominal maximum side of 1,200 pixels. Global Otsu thresholding \cite{otsu} is compared with local Sauvola thresholding \cite{sauvola}, using initial window size $41\times41$ pixels, $k=0.2$ and dynamic range $R=128$:
+\begin{equation}
+T(x,y)=\mu(x,y)\left[1+k\left(\frac{\sigma(x,y)}{R}-1\right)\right].
+\end{equation}
+Pixels below $T$ become foreground. Box-filter or integral-image implementations can compute local moments with constant work per pixel for fixed-size windows.
+
+The original binary mask retains headers. A second mask is produced by opening with horizontal and vertical linear structuring elements spanning one quarter of each corresponding page dimension. Candidate parallel lines are removed only when at least four occur with consecutive spacings within 20\% of their median spacing. This regularity criterion is intended to preserve isolated strokes. It cannot guarantee preservation of dense circuit arrays or fraction bars coinciding with grid lines, so the unfiltered alternative remains a benchmark. Mask parameters are initial design choices, not experimentally optimized values.
+
+\subsection{Four-way orientation scoring}
+Let $r\in\angs$ denote a clockwise correction. For each candidate, compute variances $v_{row},v_{col}$ of the row and column foreground fractions using the ink mask. Define
+\begin{equation}
+D(x,y)=\begin{cases}(x-y)/(x+y),&x+y>0,\\0,&x+y=0.\end{cases}
+\end{equation}
+The following features are bounded in $[-1,1]$:
+\begin{itemize}
+\item Axis cue $a=D(v_{row},v_{col})$: favor horizontal text-line structure.
+\item Vertical density cue $u=D(n_T,n_B)$: compare top and bottom ink counts, omitting the center row for odd dimensions.
+\item Lateral density cue $m=D(n_L,n_R)$: compare left and right halves, omitting the center column when necessary.
+\item Header cue $h=I_T-I_B$: detect a wide, shallow printed rectangular contour on the original mask (at least 50\% of width, 2--12\% of height, rectangularity at least 0.80), and compare its presence in the outer 22\% bands at each end. If neither or both are detected, $h=0$.
+\end{itemize}
+All counts are evaluated in the candidate orientation. The initial composite score is
+\begin{equation}
+S(r)=a(r)+h(r)+0.50u(r)+0.25m(r).
+\label{eq:score}
+\end{equation}
+Opposite candidate rotations share identical axis variance but reverse the directional features. Since $0.50+0.25<1$, a reliable header cue outweighs the maximum opposing density contribution when comparing opposite directions. This is not a guarantee against a wrong axis or a false header detection. The vertical cue receives twice the lateral weight because annotations and circuit diagrams commonly occupy right-side space; this is a design prior rather than quantified evidence. The sensitivity experiment varies both density weights and removes each directional cue separately.
+
+\subsection{Confidence-gated decision}
+Let $r_1,r_2$ be the highest- and second-highest-scoring candidates. Define $\Delta=S(r_1)-S(r_2)$ and foreground density $d=N_{ink}/(WH)$. Accept $r_1$ if $d\geq0.002$ and $\Delta>\tau$; otherwise retain the displayed orientation and flag manual review. The gate is a heuristic confidence proxy, not a calibrated probability. Applying the chosen cardinal rotation to the color crop requires only a pixel permutation. This design prevents avoidable modification of the submitted page and allows a user to intervene when structural evidence is insufficient.
+
+\section{Experiments and Results}
+\subsection{Data and reference labels}
+We used the 24 source photographs in the repository. The supplied split assigns pages p01--p16 to development and p17--p24 to testing. Treating each source as upright, the evaluation script generates clockwise rotations $q\in\angs$ and assigns correction $r^*=(360^\circ-q)\bmod360^\circ$. Each page contributes four views to one partition only, yielding 64 development and 32 test views. Each test class has eight examples. The eight source pages are the relevant units for generalization. The manifest leaves writer, camera, header, spiral, diagram and shadow fields blank, precluding stratified performance estimates.
+
+For each rotated photograph, the evaluator detects the page and warps its corners before scoring. It excludes a 4\% border from the ink statistics while preserving the header mask. Image enhancement for PDF output is disabled during evaluation. The code and records used here are archived at commit \texttt{cc5db01}.\footnote{\url{https://github.com/crisuni2024-lang/orientacion-cuadernos/tree/cc5db01026688477d4a70b1bedf0e2e5846566b7/src}}
+
+\subsection{Selection and comparison}
+We compared Otsu and Sauvola thresholding, each with and without grid suppression, at $\tau\in\{0,0.1,0.2,0.4,0.8,1.6\}$. With $N$ views, $A$ automatic decisions and $C$ correct automatic decisions, let $E=A-C$ be silent errors and $R=N-A$ manual referrals. The development criterion
+\begin{equation}
+J=2E+R
+\end{equation}
+assigns twice the cost to a silent error as to a referral. This is a design choice. Ties favor fewer errors, then no grid removal, Otsu and smaller $\tau$, in that order. The selected configuration used Otsu, grid removal, a 1,200-pixel maximum side and $\tau=0.2$ with the weights in (\ref{eq:score}).
+
+Forced accuracy counts the highest-scoring correction for every view, including referrals. Coverage is $A/N$, accepted accuracy is $C/A$ when $A>0$, and the silent error rate is $E/N$. We compared unchanged input, axis alone, the score without the header, and a direct full-frame reference that bypasses page detection and rectification and uses zero analysis margin. This last comparison changes several operations together. The published neural benchmark in Table~\ref{tab:lit} provides external context only.
+
+
+\subsection{Development and cue sensitivity}
+The selected model correctly classified 63 of 64 development views before abstention. It accepted 62, all correct, giving $J=2$. Removing the header reduced forced accuracy to 34/64 and yielded two silent errors and 54 referrals ($J=58$). Removing either density term individually left the full model's aggregate development results unchanged. With axis and header weights fixed at one, all 12 combinations of $w_u\in\{0.25,0.50,0.75\}$ and $w_m\in\{0,0.15,0.25,0.50\}$ also produced $J=2$ and 63 forced successes. These observations provide little evidence for a unique optimum among the tested density weights.
+
+\begin{table}[t]
+\centering\caption{Held-out performance on 32 views. Forced and accepted columns give correct decisions over the respective totals.}
+\label{perf}\footnotesize
+\begin{tabular}{lrrrrr}
+\toprule
+Method & Forced & Accepted & $E$ & $R$ & $J$\\
+\midrule
+Unchanged & 8/32 & 8/32 & 24&0&48\\
+Axis only & 9/32 & --- & 0&32&32\\
+Without header & 22/32 & 4/6 & 2&26&30\\
+Direct full frame & 0/32 & 0/16 & 16&16&48\\
+\textbf{Full pipeline} & \textbf{30/32} & \textbf{22/22} & 0&10&10\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Orientation recovery and manual review}
+Table~\ref{perf} summarizes the held-out comparisons. Page detection succeeded on all 32 test views. The full method reached 93.75\% forced accuracy, 25 percentage points above the no-header variant. The axis-only model referred every view because opposite directions tie. The poor direct-frame result warrants inspection of background structure and page framing before transferring the method to uncropped inputs. It cannot isolate the effect of any single preprocessing operation.
+
+\begin{table}[h]
+\centering\caption{Forced confusion matrix. Rows denote required clockwise corrections and columns denote predictions. The final column counts referrals after gating.}
+\label{matrix}\footnotesize
+\begin{tabular}{crrrrr}
+\toprule
+Required & $0^\circ$ & $90^\circ$ & $180^\circ$ & $270^\circ$ & Referred\\
+\midrule
+$0^\circ$ & 8&0&0&0&3\\
+$90^\circ$ & 0&6&2&0&3\\
+$180^\circ$ & 0&0&8&0&2\\
+$270^\circ$ & 0&0&0&8&2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Recounting the per-view predictions reproduces the two errors in Table~\ref{matrix}. Both occurred on inputs rotated $270^\circ$, on pages p23 and p24. The model proposed $180^\circ$ instead of the required $90^\circ$. The gate referred both errors and eight correct proposals. The remaining 22 decisions were correct, giving 68.75\% coverage and 100\% observed accepted accuracy. Of 24 misoriented views, 17 were automatically corrected. Five upright views were accepted unchanged and three were referred. No upright view was automatically rotated in error.
+
+Referrals were concentrated on p20 and p24 (all four views each) and p23 (two views). Thus five of eight test pages received complete automatic handling. This concentration explains why a perfect score on accepted cases can coexist with substantial manual work. The test set is too small to establish a zero error rate on future pages.
+
+\subsection{Processing time and capture workflow}
+The archived experiment ran on Windows 10 with an Intel Family 6 Model 142 processor, 7.91 GB RAM, Python 3.12.13, OpenCV 5.0.0 and NumPy 2.5.2. Table~\ref{time} pools development and test views. The evaluator reuses detection and warp times across scales. At 1,200 pixels, grid suppression was the largest median core cost (29.94 ms), followed by scoring (13.97 ms). The 95th percentile including detection and warping was below the 100 ms processing target. Accuracy at smaller scales requires separate measurement.
+
+\begin{table}[h]
+\centering\caption{Per-view processing time in milliseconds over 96 views. The combined time includes detection, warp and orientation.}
+\label{time}\footnotesize
+\begin{tabular}{rrrrr}
+\toprule
+Long side & \multicolumn{2}{c}{Orientation core} & \multicolumn{2}{c}{Combined}\\
+Pixels & Median & P95 & Median & P95\\
+\midrule
+600 &17.56&27.24&36.74&45.11\\
+900 &33.84&45.38&53.27&63.54\\
+1200 &50.23&68.56&69.54&86.65\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+The results suggest a practical benefit for coursework submission. In this controlled test, students would need to inspect ten flagged views, while the scanner correctly handled the remaining 22. Two pages accounted for eight referrals. A workload estimate for real assignments requires naturally occurring orientations and measured review times. The balance of four synthetic rotations per page may overstate the frequency of sideways photographs.
+
+The camera application samples candidate frames every 0.4 s over a four-second scan, retaining the sharpest eligible rectified page. It supports single and multipage PDF export. These acquisition and export operations fall outside Table~\ref{time}. The application starts in fine-skew mode with Sauvola, grid removal disabled and $\tau=0.8$. Reproducing the evaluated orientation settings requires selecting four-way mode, Otsu, grid suppression and $\tau=0.2$. The experiment uses stored images and cannot establish live camera reliability or total submission time.
+
+\section{Conclusion}
+On eight held-out notebook pages, the four-way model recovered 30 of 32 synthetic orientations. The header cue contributed eight additional correct forced decisions relative to the no-header variant. Confidence gating caught both mistakes at the cost of ten reviews. The main limitation for classroom use is the concentration of referrals on particular pages. Further testing should prioritize physically rotated captures, independently labeled headers and new writers, and should measure manual review time alongside accuracy. A direct comparison with a pretrained classifier on the same pages would clarify how much the layout assumptions contribute across notebook formats.
+\input{references}
+\end{document}
