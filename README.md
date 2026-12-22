@@ -2,6 +2,12 @@
 
 Sistema de visión por computador para detectar, rectificar por homografía y recuperar automáticamente la orientación ($0^\circ, 90^\circ, 180^\circ, 270^\circ$) de apuntes y tareas STEM escritas a mano en cuadernos cuadriculados. El pipeline opera en tiempo real con **abstención guiada por confianza** para evitar errores silenciosos.
 
+## Artículo científico y documentación
+
+- [Artículo IEEE final](docs/Articulo_IEEE.pdf)
+- [Código fuente LaTeX](docs/latex/)
+- [Metodología y reproducción experimental](docs/Experimentos.md)
+
 ## Características Principales
 
 * **Localización y rectificación (`buscar_hoja` / `aplanar_hoja`):** Detecta el cuadrilátero de la página y aplica transformación homográfica eliminando fondos y espirales laterales.
