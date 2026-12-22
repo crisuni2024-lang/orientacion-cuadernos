@@ -1,0 +1,12 @@
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+cv_class/
+src/data/dev/
+src/data/test/
+*.aux
+*.log
+*.out
+*.synctex.gz

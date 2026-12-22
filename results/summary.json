@@ -1,0 +1,293 @@
+{
+  "entorno": {
+    "os": "Windows-10-10.0.19045-SP0",
+    "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
+    "ram_gb": 7.91,
+    "python": "3.12.13",
+    "opencv": "5.0.0",
+    "numpy": "2.5.2"
+  },
+  "alertas_diagnostico": [],
+  "config_evaluacion": {
+    "modo_pipeline": "realtime",
+    "margen_analisis": 0.04,
+    "header_v2": false,
+    "suave_pre": false
+  },
+  "config_congelada": {
+    "binarizacion": "otsu",
+    "quitar_cuadricula": true,
+    "tau": 0.2,
+    "l_max": 1200,
+    "pesos": [
+      1.0,
+      1.0,
+      0.5,
+      0.25
+    ]
+  },
+  "test_metrics": {
+    "unchanged_baseline": {
+      "N": 32,
+      "detection_rate": 1.0,
+      "forced_correct": 8,
+      "forced_acc": 0.25,
+      "axis_acc": 0.5,
+      "half_turn_errors_forced": 8,
+      "header_true_hits": 0,
+      "header_true_rate": 0.0,
+      "header_any_rate": 0.0,
+      "header_recall_labeled": null,
+      "rotation_consistency": 0.0,
+      "median_margin": null,
+      "A": 32,
+      "C": 8,
+      "E": 24,
+      "R": 0,
+      "J": 48,
+      "coverage": 1.0,
+      "accepted_acc": 0.25,
+      "misoriented_corrected_auto": 0,
+      "upright_wrongly_rotated": 0,
+      "confusion_matrix_forced": [
+        [
+          8,
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "axis_only_baseline": {
+      "N": 32,
+      "detection_rate": 1.0,
+      "forced_correct": 9,
+      "forced_acc": 0.28125,
+      "axis_acc": 0.625,
+      "half_turn_errors_forced": 11,
+      "header_true_hits": 24,
+      "header_true_rate": 0.75,
+      "header_any_rate": 0.75,
+      "header_recall_labeled": null,
+      "rotation_consistency": 0.0,
+      "median_margin": 0.0,
+      "A": 0,
+      "C": 0,
+      "E": 0,
+      "R": 32,
+      "J": 32,
+      "coverage": 0.0,
+      "accepted_acc": null,
+      "misoriented_corrected_auto": 0,
+      "upright_wrongly_rotated": 0,
+      "confusion_matrix_forced": [
+        [
+          5,
+          3,
+          0,
+          0
+        ],
+        [
+          4,
+          4,
+          0,
+          0
+        ],
+        [
+          5,
+          3,
+          0,
+          0
+        ],
+        [
+          2,
+          6,
+          0,
+          0
+        ]
+      ]
+    },
+    "no_header_ablation": {
+      "N": 32,
+      "detection_rate": 1.0,
+      "forced_correct": 22,
+      "forced_acc": 0.6875,
+      "axis_acc": 0.6875,
+      "half_turn_errors_forced": 0,
+      "header_true_hits": 24,
+      "header_true_rate": 0.75,
+      "header_any_rate": 0.75,
+      "header_recall_labeled": null,
+      "rotation_consistency": 0.625,
+      "median_margin": 0.16031234056601348,
+      "A": 6,
+      "C": 4,
+      "E": 2,
+      "R": 26,
+      "J": 30,
+      "coverage": 0.1875,
+      "accepted_acc": 0.6666666666666666,
+      "misoriented_corrected_auto": 4,
+      "upright_wrongly_rotated": 1,
+      "confusion_matrix_forced": [
+        [
+          5,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          5,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          6,
+          2
+        ],
+        [
+          2,
+          0,
+          0,
+          6
+        ]
+      ]
+    },
+    "raw_direct_reference": {
+      "N": 32,
+      "detection_rate": 1.0,
+      "forced_correct": 0,
+      "forced_acc": 0.0,
+      "axis_acc": 0.125,
+      "half_turn_errors_forced": 4,
+      "header_true_hits": 4,
+      "header_true_rate": 0.125,
+      "header_any_rate": 0.125,
+      "header_recall_labeled": null,
+      "rotation_consistency": 1.0,
+      "median_margin": 0.19948289620138204,
+      "A": 16,
+      "C": 0,
+      "E": 16,
+      "R": 16,
+      "J": 48,
+      "coverage": 0.5,
+      "accepted_acc": 0.0,
+      "misoriented_corrected_auto": 0,
+      "upright_wrongly_rotated": 4,
+      "confusion_matrix_forced": [
+        [
+          0,
+          2,
+          1,
+          5
+        ],
+        [
+          5,
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          5,
+          0,
+          2
+        ],
+        [
+          2,
+          1,
+          5,
+          0
+        ]
+      ]
+    },
+    "full_pipeline": {
+      "N": 32,
+      "detection_rate": 1.0,
+      "forced_correct": 30,
+      "forced_acc": 0.9375,
+      "axis_acc": 0.9375,
+      "half_turn_errors_forced": 0,
+      "header_true_hits": 24,
+      "header_true_rate": 0.75,
+      "header_any_rate": 0.75,
+      "header_recall_labeled": null,
+      "rotation_consistency": 0.75,
+      "median_margin": 0.9494086227171166,
+      "A": 22,
+      "C": 22,
+      "E": 0,
+      "R": 10,
+      "J": 10,
+      "coverage": 0.6875,
+      "accepted_acc": 1.0,
+      "misoriented_corrected_auto": 17,
+      "upright_wrongly_rotated": 0,
+      "confusion_matrix_forced": [
+        [
+          8,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          6,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          8,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          8
+        ]
+      ]
+    }
+  },
+  "quality_summary": {
+    "n_paginas": 24,
+    "det_rate_upright": 1.0,
+    "fine_skew_mae_deg": 0.367,
+    "fine_skew_median_err_deg": 0.292,
+    "fine_skew_latency_med_ms": 23.39,
+    "bg_std_orig_med": 3.035,
+    "bg_std_suave_med": 2.98,
+    "nitidez_orig_med": 236.85,
+    "nitidez_suave_med": 598.55,
+    "nitidez_ratio_med": 2.55,
+    "contraste_orig_med": 34.5,
+    "contraste_suave_med": 38.5,
+    "chroma_orig_med": 1.0,
+    "chroma_suave_med": 0.0,
+    "pdf_suave_latency_med_ms": 140.61
+  }
+}
