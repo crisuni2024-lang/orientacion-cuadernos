@@ -19,6 +19,6 @@ Al abrir procesamiento_definitivo.py, verificar la configuración en pantalla. K
 
 ## Verificación
 
-En test_predictions_full.csv, comparar r_forzado con r_true para contar 30 aciertos de 32. Filtrar aceptado=True y comparar r_aplicado con r_true para obtener 22 de 22. Las dos propuestas erróneas corresponden a p23 y p24 con entrada de 270°. Ambas quedaron para revisión.
+En test_predictions_full.csv, comparar r_forzado con r_true para contar 30 aciertos de 32 totales. Filtrar aceptado=True y comparar r_aplicado con r_true para obtener 22 de 22. Las dos propuestas erróneas corresponden a p23 y p24 con entrada de 270°. Ambas quedaron para revisión.
 
 La mediana de 69,54 ms en latency_breakdown.csv abarca las 96 vistas a 1200 píxeles. La mediana de prueba del README se refiere únicamente a 32 vistas. Se excluyen captura y exportación. Las mediciones dependen del equipo.
