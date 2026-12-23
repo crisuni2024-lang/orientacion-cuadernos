@@ -82,7 +82,7 @@ python evaluar_dataset.py --script procesamiento_definitivo.py --force-regenerat
 
 | Métrica | Resultado |
 | :--- | :---: |
-| Detección de página (`buscar_hoja`) | **96/96 (100.0%)** |
+| Detección de página (`buscar_hoja`) | **32/32 (100.0%)** |
 | Precisión forzada (4 clases) | **93.8% (30/32)** |
 | Precisión de eje de escritura | **93.8% (30/32)** |
 | Cobertura automática ($A/N$) | **68.8% (22/32)** |
